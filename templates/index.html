@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% macro deadline_cell(info) %}
+    {% if info.urgency == 'unknown' %}
+        <span class="muted">—</span>
+    {% elif info.urgency == 'received' %}
+        <span class="badge badge-received">Closed</span>
+    {% elif info.urgency == 'overdue' %}
+        <span class="deadline deadline-overdue" title="Deadline {{ info.deadline }}">
+            OVERDUE {{ -info.days_left }}d
+        </span>
+    {% elif info.urgency == 'tight' %}
+        <span class="deadline deadline-tight" title="Deadline {{ info.deadline }}">
+            {{ info.days_left }}d left
+        </span>
+    {% else %}
+        <span class="deadline deadline-ok" title="Deadline {{ info.deadline }}">
+            {{ info.days_left }}d left
+        </span>
+    {% endif %}
+{% endmacro %}
+
+{% block content %}
+<div class="page-title">
+    <h1>FOIA Requests</h1>
+    <span class="meta">
+        {{ items|length }} request{{ '' if items|length == 1 else 's' }}
+        {% if overdue_count %} · <span class="overdue-pill">{{ overdue_count }} overdue</span>{% endif %}
+    </span>
+</div>
+
+<form method="get" action="{{ url_for('index') }}" class="filter-bar">
+    <div class="field">
+        <label for="project">Project</label>
+        <select id="project" name="project" onchange="this.form.submit()">
+            <option value="">All projects</option>
+            {% for p in projects %}
+                <option value="{{ p }}" {% if p == project_filter %}selected{% endif %}>{{ p }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="field">
+        <label for="status">Status</label>
+        <select id="status" name="status" onchange="this.form.submit()">
+            <option value="">Any status</option>
+            {% for s in statuses %}
+                <option value="{{ s }}" {% if s == status_filter %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="field grow">
+        <label for="q">Search</label>
+        <input type="text" id="q" name="q" value="{{ query }}" placeholder="title, contact, details…">
+    </div>
+    <label class="check-inline">
+        <input type="checkbox" name="overdue" value="1" {% if overdue_only %}checked{% endif %}
+               onchange="this.form.submit()">
+        Overdue only
+    </label>
+    <button type="submit" class="btn">Filter</button>
+    {% if project_filter or status_filter or query or overdue_only %}
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Reset</a>
+    {% endif %}
+</form>
+
+{% if items %}
+    <table class="requests">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Project</th>
+                <th>Status</th>
+                <th>Contact</th>
+                <th>Sent</th>
+                <th>Deadline</th>
+                <th>ETA</th>
+                <th>Updated</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in items %}
+            <tr{% if r.deadline_info.is_overdue %} class="row-overdue"{% endif %}>
+                <td><a href="{{ url_for('view_request', request_id=r.id) }}">{{ r.title }}</a></td>
+                <td>{{ r.project }}</td>
+                <td>
+                    <span class="badge badge-{{ r.status|lower }}">{{ r.status }}</span>
+                </td>
+                <td>{{ r.contact_person or '—' }}</td>
+                <td>{{ r.request_sent or '—' }}</td>
+                <td>{{ deadline_cell(r.deadline_info) }}</td>
+                <td>{{ r.eta or '—' }}</td>
+                <td>{{ r.last_updated or '—' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p class="muted small-note">
+        Deadline defaults to {{ default_statutory_days }} working days after the request was sent (federal FOIA rule). Override per request when needed.
+    </p>
+{% else %}
+    <div class="empty-state">
+        <p>No FOIA requests match these filters.</p>
+        <a href="{{ url_for('new_request') }}" class="btn">+ Create your first request</a>
+    </div>
+{% endif %}
+{% endblock %}

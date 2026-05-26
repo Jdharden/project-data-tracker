@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit' if mode == 'edit' else 'New' }} request — {{ app_title }}{% endblock %}
+
+{% block content %}
+<div class="page-title">
+    <h1>{{ 'Edit Request' if mode == 'edit' else 'New FOIA Request' }}</h1>
+    {% if item %}<span class="meta">id: {{ item.id }}</span>{% endif %}
+</div>
+
+<form method="post" class="detail-card">
+    <div class="form-grid">
+        <div class="full">
+            <label for="title">Title</label>
+            <input type="text" id="title" name="title" required
+                   value="{{ item.title if item else '' }}"
+                   placeholder="Short description of what you're requesting">
+        </div>
+
+        <div>
+            <label for="project">Project</label>
+            <input type="text" id="project" name="project" required list="project-list"
+                   value="{{ item.project if item else '' }}"
+                   placeholder="e.g. Police Misconduct">
+            <datalist id="project-list">
+                {% for p in projects %}<option value="{{ p }}">{% endfor %}
+            </datalist>
+            <div class="hint">Type a new project name to create one.</div>
+        </div>
+
+        <div>
+            <label for="status">Status</label>
+            <select id="status" name="status">
+                {% for s in statuses %}
+                    <option value="{{ s }}" {% if item and item.status == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label for="contact_person">Contact Person</label>
+            <input type="text" id="contact_person" name="contact_person"
+                   value="{{ item.contact_person if item else '' }}"
+                   placeholder="Name, agency, email">
+        </div>
+
+        <div>
+            <label for="request_sent">Request Sent</label>
+            <input type="date" id="request_sent" name="request_sent"
+                   value="{{ item.request_sent if item else '' }}">
+        </div>
+
+        <div>
+            <label for="eta">ETA</label>
+            <input type="date" id="eta" name="eta"
+                   value="{{ item.eta if item else '' }}">
+            <div class="hint">When the agency expects to respond.</div>
+        </div>
+
+        <div>
+            <label for="statutory_deadline">Statutory Deadline</label>
+            <input type="date" id="statutory_deadline" name="statutory_deadline"
+                   value="{{ item.statutory_deadline if item else '' }}">
+            <div class="hint">
+                Leave blank to auto-compute as <b>{{ default_statutory_days }}</b>
+                working days after the request was sent (federal FOIA rule).
+                Override for state laws or extended deadlines.
+            </div>
+        </div>
+
+        <div>
+            <label>Last Updated</label>
+            <input type="text" value="{{ item.last_updated if item else 'auto on save' }}" disabled>
+            <div class="hint">Set automatically each time you save.</div>
+        </div>
+
+        <div class="full">
+            <label for="details">Details (Markdown)</label>
+            <textarea id="details" name="details"
+                      placeholder="What you requested, who you sent it to, links to filings, etc. A '## Change Log' section will be appended automatically as you make edits.">{{ item.details if item else '' }}</textarea>
+        </div>
+
+        {% if mode == 'edit' %}
+        <div class="full">
+            <label for="change_note">Change note (optional)</label>
+            <input type="text" id="change_note" name="change_note"
+                   placeholder="Short note — e.g. 'Acknowledgment received, ref #FOIA-2026-0091'">
+            <div class="hint">Added to the change log alongside any field changes.</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="btn-row">
+        <button type="submit" class="btn">{{ 'Save changes' if mode == 'edit' else 'Create request' }}</button>
+        {% if mode == 'edit' %}
+            <a href="{{ url_for('view_request', request_id=item.id) }}" class="btn btn-secondary">Cancel</a>
+        {% else %}
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">Cancel</a>
+        {% endif %}
+    </div>
+</form>
+{% endblock %}

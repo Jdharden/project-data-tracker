@@ -1,0 +1,51 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+*.egg-info/
+.eggs/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+.env
+
+# --- PyInstaller build artifacts ---
+build/
+dist/
+*.spec.bak
+
+# --- Editor / IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# --- macOS / Windows ---
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# --- Local config ---
+*.local
+.env.local
+
+# --- FOIA data ---
+# Keep the two sample projects in the repo so a fresh clone has something
+# to look at, but ignore everything else under foia-requests/ — including
+# any real requests you add, and every request's _attachments/ folder.
+foia-requests/*
+!foia-requests/police-misconduct/
+!foia-requests/housing-investigation/
+
+# Always ignore attachments and trash, even inside the sample projects.
+foia-requests/**/_attachments/
+foia-requests/**/_trash/

@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.title }} — {{ app_title }}{% endblock %}
+
+{% block content %}
+<div class="page-title">
+    <h1>{{ item.title }}</h1>
+    <span class="meta">{{ item.project }} · id: {{ item.id }}</span>
+</div>
+
+{% set info = item.deadline_info %}
+{% if info.is_overdue %}
+    <div class="banner banner-overdue">
+        Statutory deadline ({{ info.deadline }}) passed
+        {{ -info.days_left }} day{{ '' if info.days_left == -1 else 's' }} ago.
+    </div>
+{% elif info.urgency == 'tight' %}
+    <div class="banner banner-tight">
+        Statutory deadline is {{ info.deadline }} —
+        {{ info.days_left }} day{{ '' if info.days_left == 1 else 's' }} left.
+    </div>
+{% endif %}
+
+<div class="detail-card">
+    <dl class="detail-meta">
+        <div>
+            <dt>Status</dt>
+            <dd><span class="badge badge-{{ item.status|lower }}">{{ item.status }}</span></dd>
+        </div>
+        <div>
+            <dt>Contact Person</dt>
+            <dd>{{ item.contact_person or '—' }}</dd>
+        </div>
+        <div>
+            <dt>Project</dt>
+            <dd>{{ item.project }}</dd>
+        </div>
+        <div>
+            <dt>Request Sent</dt>
+            <dd>{{ item.request_sent or '—' }}</dd>
+        </div>
+        <div>
+            <dt>Statutory Deadline</dt>
+            <dd>
+                {% if info.deadline %}
+                    {{ info.deadline }}
+                    {% if not info.is_explicit %}<span class="muted">(auto)</span>{% endif %}
+                    {% if info.urgency == 'overdue' %}
+                        <span class="deadline deadline-overdue inline">OVERDUE {{ -info.days_left }}d</span>
+                    {% elif info.urgency == 'tight' %}
+                        <span class="deadline deadline-tight inline">{{ info.days_left }}d left</span>
+                    {% elif info.urgency == 'ok' %}
+                        <span class="deadline deadline-ok inline">{{ info.days_left }}d left</span>
+                    {% elif info.urgency == 'received' %}
+                        <span class="badge badge-received">Closed</span>
+                    {% endif %}
+                {% else %}
+                    —
+                {% endif %}
+            </dd>
+        </div>
+        <div>
+            <dt>Agency ETA</dt>
+            <dd>{{ item.eta or '—' }}</dd>
+        </div>
+        <div>
+            <dt>Last Updated</dt>
+            <dd>{{ item.last_updated or '—' }}</dd>
+        </div>
+    </dl>
+
+    <h2>Details</h2>
+    <div class="markdown-body">
+        {{ item.details | md | safe }}
+    </div>
+
+    <h2 class="section-head">Attachments
+        <span class="muted">({{ attachments|length }})</span>
+    </h2>
+
+    {% if attachments %}
+        <table class="attachments">
+            <thead>
+                <tr>
+                    <th>File</th>
+                    <th>Size</th>
+                    <th>Uploaded</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for f in attachments %}
+                <tr>
+                    <td>
+                        <a href="{{ url_for('download_attachment', request_id=item.id, filename=f.name) }}">
+                            {{ f.name }}
+                        </a>
+                    </td>
+                    <td>{{ f.size_human }}</td>
+                    <td>{{ f.modified }}</td>
+                    <td class="row-actions">
+                        <form method="post"
+                              action="{{ url_for('delete_attachment', request_id=item.id, filename=f.name) }}"
+                              onsubmit="return confirm('Move {{ f.name }} to trash?');">
+                            <button type="submit" class="btn btn-secondary btn-small">Trash</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="muted">No files attached yet.</p>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data"
+          action="{{ url_for('upload_attachment', request_id=item.id) }}"
+          class="upload-form">
+        <label for="upload-input" class="file-label">
+            Choose file(s) to attach
+        </label>
+        <input type="file" id="upload-input" name="files" multiple required>
+        <button type="submit" class="btn">Upload</button>
+        <span class="hint">Max {{ max_upload_mb }} MB per submission.</span>
+    </form>
+
+    <div class="btn-row">
+        <a href="{{ url_for('edit_request', request_id=item.id) }}" class="btn">Edit</a>
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Back</a>
+        <form method="post" action="{{ url_for('delete_request', request_id=item.id) }}"
+              onsubmit="return confirm('Delete this request? The .md file and all attachments will be removed.');"
+              style="margin-left:auto;">
+            <button type="submit" class="btn btn-danger">Delete</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
