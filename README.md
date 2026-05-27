@@ -37,7 +37,20 @@ The UI is themed after the **Cerulean** Bootswatch theme and uses
 
 ## Setup — two ways to run it
 
-### A. As a double-clickable Mac app (Tabula-style)
+### A1. The fast path on macOS — `run.command`
+
+Double-click `run.command` from Finder. On first run it creates a local
+`.venv/`, installs Flask + markdown + PyYAML into it, then launches the
+desktop UI (Tk control window + browser). On subsequent runs the setup
+is skipped and the app comes up in a couple of seconds.
+
+This is the lowest-ceremony way to use it — no terminal commands, no
+PyInstaller build, no Gatekeeper warning, no `source .venv/bin/activate`
+each time. The trade-off is that `run.command` opens a Terminal window
+in the background while the app is running; closing that window also
+closes the app.
+
+### A2. As a double-clickable Mac app (Tabula-style)
 
 ```bash
 cd foia-organizer
