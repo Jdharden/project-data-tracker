@@ -87,7 +87,11 @@ def main() -> int:
     # set environment variables (none yet, but kept for forward-compat).
     from app import app, DATA_DIR
 
-    port = _pick_port(5000)
+    # 5050 instead of 5000 — recent macOS versions reserve 5000 for the
+    # AirPlay Receiver service, which silently steals the port without
+    # erroring. If 5050 is somehow also taken, _pick_port falls back to
+    # an OS-assigned ephemeral port.
+    port = _pick_port(5050)
     url = f"http://127.0.0.1:{port}"
 
     def run_server() -> None:

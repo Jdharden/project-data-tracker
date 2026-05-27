@@ -22,22 +22,36 @@ cd "$(dirname "$0")"
 PYTHON="${PYTHON:-python3}"
 APP_NAME="Project-Data Tracker"
 SPEC_FILE="project_data_tracker.spec"
+VENV_DIR=".build-venv"
 
-# 1. Make sure the runtime deps are installed.
+# 1. Use a virtualenv so we don't fight PEP 668's
+#    "externally-managed-environment" on modern macOS / Linux.
+#    If the caller already activated a venv, just reuse it.
+if [ -z "${VIRTUAL_ENV:-}" ]; then
+    if [ ! -d "$VENV_DIR" ]; then
+        echo "==> Creating build virtualenv at $VENV_DIR/"
+        "$PYTHON" -m venv "$VENV_DIR"
+    fi
+    PYTHON="$PWD/$VENV_DIR/bin/python"
+    echo "==> Using $PYTHON"
+fi
+
+# 2. Make sure the runtime deps are installed (in the venv).
 echo "==> Installing runtime requirements"
+"$PYTHON" -m pip install --quiet --upgrade pip
 "$PYTHON" -m pip install --quiet -r requirements.txt
 
-# 2. Make sure PyInstaller is installed.
+# 3. Make sure PyInstaller is installed.
 if ! "$PYTHON" -c "import PyInstaller" 2>/dev/null; then
     echo "==> Installing PyInstaller"
     "$PYTHON" -m pip install --quiet pyinstaller
 fi
 
-# 3. Wipe previous builds so we start clean.
+# 4. Wipe previous builds so we start clean.
 echo "==> Cleaning previous build/ and dist/"
 rm -rf build dist
 
-# 4. Build.
+# 5. Build.
 echo "==> Running PyInstaller"
 "$PYTHON" -m PyInstaller "$SPEC_FILE" --noconfirm --clean
 

@@ -11,7 +11,7 @@ Run it locally:
     pip install -r requirements.txt
     python3 app.py
 
-Then open http://localhost:5000 in your browser.
+Then open http://localhost:5050 in your browser.
 """
 
 from __future__ import annotations
@@ -661,5 +661,8 @@ def inject_globals():
 
 
 if __name__ == "__main__":
-    print("\n  Project/Data Tracker running at http://localhost:5000\n")
-    app.run(debug=True, port=5000)
+    # Port 5050 instead of 5000 — newer macOS versions reserve 5000 for
+    # the AirPlay Receiver service. Override with: python3 app.py --port=N
+    port = 5050
+    print(f"\n  Project/Data Tracker running at http://localhost:{port}\n")
+    app.run(debug=True, port=port)

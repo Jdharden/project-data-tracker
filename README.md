@@ -33,7 +33,7 @@ The UI is themed after the **Cerulean** Bootswatch theme and uses
   section inside the request's Markdown file — including file uploads
   and deletions.
 - Add a new project just by typing its name in the form.
-- Runs at `http://localhost:5000` — just open it in your browser, like Tabula.
+- Runs at `http://localhost:5050` — just open it in your browser, like Tabula.
 
 ## Setup — two ways to run it
 
@@ -65,22 +65,36 @@ The first build takes ~30 seconds.
 ```bash
 cd foia-organizer
 
-# (optional) create a virtualenv
+# Create a virtualenv (required on modern macOS — see note below)
 python3 -m venv .venv
 source .venv/bin/activate
 
-pip3 install -r requirements.txt
+pip install -r requirements.txt
 python3 app.py            # or: python3 launcher.py for the windowed UX
 ```
 
-Then open <http://localhost:5000> in your browser.
+Then open <http://localhost:5050> in your browser.
 To stop, press `Ctrl+C` in the terminal.
 
 In this mode the data lives in `foia-requests/` next to `app.py`, the
 same place the sample requests ship.
 
+> **Why a virtualenv?** Recent macOS (and Homebrew Python, and most modern
+> Linux distros) follow PEP 668 and refuse to let `pip` install packages
+> into the system Python — you'll see `error: externally-managed-environment`.
+> A venv sidesteps that cleanly. The `build_app.sh` script handles this
+> automatically by creating its own `.build-venv/` if you haven't activated
+> one already.
+>
 > On macOS and most Linux setups, the command is `python3` (not `python`).
 > If `python3` isn't found either, install it from <https://www.python.org/downloads/>.
+
+> **Why port 5050 instead of 5000?** macOS Monterey and later reserve port
+> 5000 for the AirPlay Receiver service — it silently squats on the port
+> without throwing an error, which makes the app *look* like it started but
+> the browser tab won't load. 5050 avoids the collision. If you'd rather
+> use a different port, change the constant at the bottom of `app.py` (or
+> the `_pick_port(5050)` call in `launcher.py`).
 
 ### Picking a different data folder
 
