@@ -35,6 +35,21 @@ The UI is themed after the **Cerulean** Bootswatch theme and uses
 - Add a new project just by typing its name in the form.
 - Runs at `http://localhost:5050` — just open it in your browser, like Tabula.
 
+## Will it run on this Mac?
+
+Before going through the full setup on a new machine, run the preflight
+check:
+
+```bash
+./check.sh
+```
+
+It probes for Python 3, tkinter, port 5050, and the macOS-specific
+AirPlay-on-port-5000 collision, then tells you which of the three run
+modes (`./run.command`, `./build_app.sh`, or `python3 app.py`) will
+actually work on that Mac. If anything's missing, it prints the exact
+command to fix it (`brew install python-tk`, etc.).
+
 ## Setup — two ways to run it
 
 ### A1. The fast path on macOS — `run.command`
